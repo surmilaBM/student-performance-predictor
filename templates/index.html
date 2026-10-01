@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Student AI | Performance Predictor</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<div class="app-container">
+
+    <!-- ================= SIDEBAR ================= -->
+
+    <aside class="sidebar">
+
+        <div class="brand">
+            <div class="brand-icon">🎓</div>
+
+            <div>
+                <h2>Student AI</h2>
+                <p>Performance Predictor</p>
+            </div>
+        </div>
+
+        <nav class="navigation">
+
+            <a href="#dashboard"
+               class="nav-item active"
+               data-section="dashboard">
+                <span>📊</span>
+                Dashboard
+            </a>
+
+            <a href="#prediction"
+               class="nav-item"
+               data-section="prediction">
+                <span>🔮</span>
+                Prediction
+            </a>
+
+            <a href="#analytics"
+               class="nav-item"
+               data-section="analytics">
+                <span>📈</span>
+                Analytics
+            </a>
+
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="status-dot"></div>
+            <span>ML Model Online</span>
+        </div>
+
+    </aside>
+
+
+    <!-- ================= MAIN CONTENT ================= -->
+
+    <main class="main-content">
+
+
+        <!-- ================= DASHBOARD ================= -->
+
+        <section id="dashboard" class="page-section active-section">
+
+            <header class="topbar">
+
+                <div>
+
+                    <p class="welcome-text">
+                        ACADEMIC ANALYTICS
+                    </p>
+
+                    <h1>
+                        Student Performance
+                        <span>Prediction</span>
+                    </h1>
+
+                    <p class="subtitle">
+                        Predict academic performance using machine learning
+                        based on student study habits.
+                    </p>
+
+                </div>
+
+                <div class="model-badge">
+                    <span class="pulse"></span>
+                    AI Model Active
+                </div>
+
+            </header>
+
+
+            <!-- QUICK STATS -->
+
+            <div class="quick-stats">
+
+                <div class="quick-stat">
+                    <span class="quick-icon">🎯</span>
+                    <div>
+                        <small>Latest Score</small>
+                        <strong id="dashboardScore">--</strong>
+                    </div>
+                </div>
+
+                <div class="quick-stat">
+                    <span class="quick-icon">📊</span>
+                    <div>
+                        <small>Predictions</small>
+                        <strong id="dashboardPredictions">0</strong>
+                    </div>
+                </div>
+
+                <div class="quick-stat">
+                    <span class="quick-icon">🏆</span>
+                    <div>
+                        <small>Highest Score</small>
+                        <strong id="dashboardHighest">--</strong>
+                    </div>
+                </div>
+
+                <div class="quick-stat">
+                    <span class="quick-icon">🤖</span>
+                    <div>
+                        <small>Algorithm</small>
+                        <strong>Linear Regression</strong>
+                    </div>
+                </div>
+
+            </div>
+
+
+            <!-- DASHBOARD INFO -->
+
+            <div class="dashboard-info-grid">
+
+                <div class="card overview-card">
+
+                    <div class="card-label">
+                        ABOUT THE SYSTEM
+                    </div>
+
+                    <h2>
+                        AI-Powered Student Analysis
+                    </h2>
+
+                    <p>
+                        This system uses a machine learning model to
+                        estimate student academic performance using
+                        study hours, attendance and sleep duration.
+                    </p>
+
+                    <div class="feature-list">
+
+                        <div>
+                            <span>✓</span>
+                            Machine learning prediction
+                        </div>
+
+                        <div>
+                            <span>✓</span>
+                            Personalized recommendations
+                        </div>
+
+                        <div>
+                            <span>✓</span>
+                            Prediction history
+                        </div>
+
+                        <div>
+                            <span>✓</span>
+                            Performance analytics
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <div class="card model-card">
+
+                    <div class="card-label">
+                        MODEL INFORMATION
+                    </div>
+
+                    <h2>
+                        Prediction Model
+                    </h2>
+
+                    <div class="model-details">
+
+                        <div>
+                            <span>Algorithm</span>
+                            <strong>Linear Regression</strong>
+                        </div>
+
+                        <div>
+                            <span>Input Features</span>
+                            <strong>3</strong>
+                        </div>
+
+                        <div>
+                            <span>Output</span>
+                            <strong>Marks / 100</strong>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- ================= PREDICTION ================= -->
+
+        <section id="prediction" class="page-section">
+
+            <header class="section-heading">
+
+                <div>
+                    <p class="welcome-text">
+                        MACHINE LEARNING
+                    </p>
+
+                    <h1>
+                        Make a <span>Prediction</span>
+                    </h1>
+
+                    <p class="subtitle">
+                        Enter the student's academic information
+                        to generate a predicted score.
+                    </p>
+                </div>
+
+            </header>
+
+
+            <div class="dashboard-grid">
+
+                <!-- INPUT CARD -->
+
+                <div class="card prediction-card">
+
+                    <div class="card-header">
+
+                        <div>
+                            <p class="card-label">
+                                PREDICTION INPUT
+                            </p>
+
+                            <h2>
+                                Student Information
+                            </h2>
+                        </div>
+
+                        <div class="card-icon">
+                            ⚙️
+                        </div>
+
+                    </div>
+
+
+                    <form id="predictionForm">
+
+                        <!-- STUDY HOURS -->
+
+                        <div class="input-group">
+
+                            <div class="input-header">
+
+                                <label for="studyHours">
+                                    📚 Study Hours
+                                </label>
+
+                                <span id="studyHoursValue">
+                                    5 hrs
+                                </span>
+
+                            </div>
+
+                            <input
+                                type="range"
+                                id="studyHours"
+                                min="0"
+                                max="12"
+                                step="0.5"
+                                value="5"
+                            >
+
+                            <div class="range-labels">
+                                <span>0 hrs</span>
+                                <span>12 hrs</span>
+                            </div>
+
+                        </div>
+
+
+                        <!-- ATTENDANCE -->
+
+                        <div class="input-group">
+
+                            <div class="input-header">
+
+                                <label for="attendance">
+                                    📅 Attendance
+                                </label>
+
+                                <span id="attendanceValue">
+                                    75%
+                                </span>
+
+                            </div>
+
+                            <input
+                                type="range"
+                                id="attendance"
+                                min="0"
+                                max="100"
+                                value="75"
+                            >
+
+                            <div class="range-labels">
+                                <span>0%</span>
+                                <span>100%</span>
+                            </div>
+
+                        </div>
+
+
+                        <!-- SLEEP -->
+
+                        <div class="input-group">
+
+                            <div class="input-header">
+
+                                <label for="sleepHours">
+                                    😴 Sleep Hours
+                                </label>
+
+                                <span id="sleepHoursValue">
+                                    7 hrs
+                                </span>
+
+                            </div>
+
+                            <input
+                                type="range"
+                                id="sleepHours"
+                                min="0"
+                                max="12"
+                                step="0.5"
+                                value="7"
+                            >
+
+                            <div class="range-labels">
+                                <span>0 hrs</span>
+                                <span>12 hrs</span>
+                            </div>
+
+                        </div>
+
+
+                        <button
+                            type="submit"
+                            class="predict-button"
+                        >
+
+                            <span>🔮</span>
+
+                            Predict Performance
+
+                            <span class="arrow">→</span>
+
+                        </button>
+
+                    </form>
+
+                </div>
+
+
+                <!-- RESULT CARD -->
+
+                <div class="card result-card">
+
+                    <div class="card-header">
+
+                        <div>
+
+                            <p class="card-label">
+                                PREDICTION RESULT
+                            </p>
+
+                            <h2>
+                                Your Performance
+                            </h2>
+
+                        </div>
+
+                        <div class="result-status">
+                            ● Ready
+                        </div>
+
+                    </div>
+
+
+                    <div class="result-content">
+
+                        <div class="score-circle">
+
+                            <div class="score-inner">
+
+                                <span id="predictedScore">
+                                    --
+                                </span>
+
+                                <small>/ 100</small>
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="performance-result">
+
+                            <span class="result-label">
+                                CURRENT ASSESSMENT
+                            </span>
+
+                            <h3 id="performanceLevel">
+                                Waiting for prediction
+                            </h3>
+
+                            <p id="resultDescription">
+                                Enter the academic information
+                                and click the prediction button.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- INSIGHTS -->
+
+            <div class="bottom-grid">
+
+                <div class="card insights-card">
+
+                    <div class="card-header">
+
+                        <div>
+
+                            <p class="card-label">
+                                AI INSIGHTS
+                            </p>
+
+                            <h2>
+                                Personalized Suggestions
+                            </h2>
+
+                        </div>
+
+                        <div class="card-icon">
+                            💡
+                        </div>
+
+                    </div>
+
+                    <div id="suggestions" class="suggestions">
+
+                        <div class="empty-suggestion">
+
+                            <span>✨</span>
+
+                            <p>
+                                Your personalized recommendations
+                                will appear here after prediction.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- STUDENT PROFILE -->
+
+                <div class="card stats-card">
+
+                    <div class="card-header">
+
+                        <div>
+
+                            <p class="card-label">
+                                INPUT SUMMARY
+                            </p>
+
+                            <h2>
+                                Student Profile
+                            </h2>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="stats-list">
+
+                        <div class="stat-item">
+
+                            <div class="stat-icon blue">
+                                📚
+                            </div>
+
+                            <div>
+                                <span>Study Time</span>
+                                <strong id="summaryStudy">
+                                    5 hrs/day
+                                </strong>
+                            </div>
+
+                        </div>
+
+
+                        <div class="stat-item">
+
+                            <div class="stat-icon purple">
+                                📅
+                            </div>
+
+                            <div>
+                                <span>Attendance</span>
+                                <strong id="summaryAttendance">
+                                    75%
+                                </strong>
+                            </div>
+
+                        </div>
+
+
+                        <div class="stat-item">
+
+                            <div class="stat-icon orange">
+                                😴
+                            </div>
+
+                            <div>
+                                <span>Sleep</span>
+                                <strong id="summarySleep">
+                                    7 hrs/day
+                                </strong>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- ================= ANALYTICS ================= -->
+
+        <section id="analytics" class="page-section">
+
+            <header class="section-heading">
+
+                <div>
+
+                    <p class="welcome-text">
+                        PERFORMANCE ANALYTICS
+                    </p>
+
+                    <h1>
+                        Prediction <span>Analytics</span>
+                    </h1>
+
+                    <p class="subtitle">
+                        Review your prediction history and performance trends.
+                    </p>
+
+                </div>
+
+                <button
+                    id="clearHistory"
+                    class="clear-button"
+                    type="button"
+                >
+                    Clear History
+                </button>
+
+            </header>
+
+
+            <!-- ANALYTICS STATISTICS -->
+
+            <div class="analytics-stats">
+
+                <div class="analytics-stat">
+
+                    <span>📊</span>
+
+                    <div>
+                        <small>Total Predictions</small>
+                        <strong id="totalPredictions">0</strong>
+                    </div>
+
+                </div>
+
+
+                <div class="analytics-stat">
+
+                    <span>📈</span>
+
+                    <div>
+                        <small>Average Score</small>
+                        <strong id="averageScore">--</strong>
+                    </div>
+
+                </div>
+
+
+                <div class="analytics-stat">
+
+                    <span>🏆</span>
+
+                    <div>
+                        <small>Highest Score</small>
+                        <strong id="highestScore">--</strong>
+                    </div>
+
+                </div>
+
+
+                <div class="analytics-stat">
+
+                    <span>📉</span>
+
+                    <div>
+                        <small>Lowest Score</small>
+                        <strong id="lowestScore">--</strong>
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- CHART + DISTRIBUTION -->
+
+            <div class="analytics-grid">
+
+                <div class="card chart-card">
+
+                    <div class="card-header">
+
+                        <div>
+
+                            <p class="card-label">
+                                SCORE TREND
+                            </p>
+
+                            <h2>
+                                Prediction History
+                            </h2>
+
+                        </div>
+
+                        <div class="card-icon">
+                            📊
+                        </div>
+
+                    </div>
+
+                    <div
+                        id="scoreChart"
+                        class="score-chart"
+                    >
+
+                        <div class="chart-empty">
+                            Make predictions to see your score trend.
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <div class="card distribution-card">
+
+                    <div class="card-header">
+
+                        <div>
+
+                            <p class="card-label">
+                                PERFORMANCE
+                            </p>
+
+                            <h2>
+                                Distribution
+                            </h2>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="distribution">
+
+                        <div class="distribution-row">
+
+                            <span>
+                                Excellent
+                            </span>
+
+                            <strong id="excellentCount">
+                                0
+                            </strong>
+
+                        </div>
+
+
+                        <div class="distribution-row">
+
+                            <span>
+                                Average
+                            </span>
+
+                            <strong id="averageCount">
+                                0
+                            </strong>
+
+                        </div>
+
+
+                        <div class="distribution-row">
+
+                            <span>
+                                Needs Improvement
+                            </span>
+
+                            <strong id="improvementCount">
+                                0
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- HISTORY TABLE -->
+
+            <div class="card history-card">
+
+                <div class="card-header">
+
+                    <div>
+
+                        <p class="card-label">
+                            RECORDS
+                        </p>
+
+                        <h2>
+                            Prediction History
+                        </h2>
+
+                    </div>
+
+                    <span class="history-live">
+                        ● Live
+                    </span>
+
+                </div>
+
+
+                <div class="history-table-wrapper">
+
+                    <table>
+
+                        <thead>
+
+                            <tr>
+                                <th>#</th>
+                                <th>Study Hours</th>
+                                <th>Attendance</th>
+                                <th>Sleep</th>
+                                <th>Predicted Marks</th>
+                                <th>Performance</th>
+                                <th>Time</th>
+                            </tr>
+
+                        </thead>
+
+                        <tbody id="historyTable">
+
+                            <tr>
+
+                                <td
+                                    colspan="7"
+                                    class="history-empty"
+                                >
+                                    No predictions yet.
+                                    Make a prediction to see it here.
+
+                                </td>
+
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- ================= FOOTER ================= -->
+
+        <footer>
+
+            <p>
+                Student Performance Prediction System
+                <span>•</span>
+                Machine Learning Project
+            </p>
+
+            <p>
+                Built with Python & Flask
+            </p>
+
+        </footer>
+
+    </main>
+
+</div>
+
+
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+
+</body>
+
+</html>
