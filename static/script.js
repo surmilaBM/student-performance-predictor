@@ -1,413 +1,760 @@
-// ============================================================
-// STUDENT PERFORMANCE PREDICTOR
-// ============================================================
+/* =========================================================
+   STUDENT PERFORMANCE — APP JAVASCRIPT
+========================================================= */
 
-let predictionHistory = [];
+document.addEventListener("DOMContentLoaded", () => {
 
-
-// ============================================================
-// LOAD SAVED HISTORY
-// ============================================================
-
-try {
-    predictionHistory =
-        JSON.parse(localStorage.getItem("predictionHistory")) || [];
-} catch (error) {
-    predictionHistory = [];
-}
-
-
-// ============================================================
-// PAGE INITIALIZATION
-// ============================================================
-
-document.addEventListener("DOMContentLoaded", function () {
-
-    setupNavigation();
-    setupSliders();
-    setupPredictionForm();
-    setupClearHistory();
-
-    updateAllDashboardData();
-    updateAnalytics();
-});
-
-
-// ============================================================
-// NAVIGATION
-// ============================================================
-
-function setupNavigation() {
-
-    const navItems =
-        document.querySelectorAll(".nav-item");
+    /* =====================================================
+       ELEMENTS
+    ===================================================== */
 
     const sections =
         document.querySelectorAll(".page-section");
 
+    const navItems =
+        document.querySelectorAll(".nav-item");
 
-    navItems.forEach(function (navItem) {
+    const navTriggers =
+        document.querySelectorAll(".nav-trigger");
 
-        navItem.addEventListener("click", function (event) {
-
-            event.preventDefault();
-
-            const targetId =
-                navItem.getAttribute("data-section");
-
-            // Remove active from navigation
-            navItems.forEach(function (item) {
-                item.classList.remove("active");
-            });
-
-            // Activate clicked navigation
-            navItem.classList.add("active");
-
-
-            // Hide all sections
-            sections.forEach(function (section) {
-                section.classList.remove("active-section");
-            });
-
-
-            // Show selected section
-            const targetSection =
-                document.getElementById(targetId);
-
-            if (targetSection) {
-                targetSection.classList.add("active-section");
-            }
-
-        });
-
-    });
-
-}
-
-
-// ============================================================
-// SLIDERS
-// ============================================================
-
-function setupSliders() {
-
-    const studyHours =
-        document.getElementById("studyHours");
-
-    const attendance =
-        document.getElementById("attendance");
-
-    const sleepHours =
-        document.getElementById("sleepHours");
-
-
-    if (studyHours) {
-
-        studyHours.addEventListener("input", function () {
-
-            document.getElementById(
-                "studyHoursValue"
-            ).textContent =
-                this.value + " hrs";
-
-        });
-
-    }
-
-
-    if (attendance) {
-
-        attendance.addEventListener("input", function () {
-
-            document.getElementById(
-                "attendanceValue"
-            ).textContent =
-                this.value + "%";
-
-        });
-
-    }
-
-
-    if (sleepHours) {
-
-        sleepHours.addEventListener("input", function () {
-
-            document.getElementById(
-                "sleepHoursValue"
-            ).textContent =
-                this.value + " hrs";
-
-        });
-
-    }
-
-}
-
-
-// ============================================================
-// PREDICTION FORM
-// ============================================================
-
-function setupPredictionForm() {
-
-    const form =
+    const predictionForm =
         document.getElementById("predictionForm");
 
-    if (!form) {
-        console.error("Prediction form not found.");
-        return;
+    const hoursSlider =
+        document.getElementById("hours");
+
+    const attendanceSlider =
+        document.getElementById("attendance");
+
+    const assignmentCompletionSlider =
+        document.getElementById("assignmentCompletion");
+
+    const sleepSlider =
+        document.getElementById("sleep");
+
+    const hoursValue =
+        document.getElementById("hoursValue");
+
+    const attendanceValue =
+        document.getElementById("attendanceValue");
+
+    const assignmentCompletionValue =
+        document.getElementById(
+            "assignmentCompletionValue"
+        );
+
+    const sleepValue =
+        document.getElementById("sleepValue");
+
+    const predictionResult =
+        document.getElementById("predictionResult");
+
+    const performanceLevel =
+        document.getElementById("performanceLevel");
+
+    const predictionDescription =
+        document.getElementById("predictionDescription");
+
+    const suggestionsList =
+        document.getElementById("suggestionsList");
+
+    const scoreProgress =
+        document.getElementById("scoreProgress");
+
+    const resultStatus =
+        document.querySelector(".result-status");
+
+    const summaryHours =
+        document.getElementById("summaryHours");
+
+    const summaryAttendance =
+        document.getElementById("summaryAttendance");
+
+    const summaryAssignmentCompletion =
+        document.getElementById(
+            "summaryAssignmentCompletion"
+        );
+
+    const summarySleep =
+        document.getElementById("summarySleep");
+
+    const latestScore =
+        document.getElementById("latestScore");
+
+    const latestPerformance =
+        document.getElementById("latestPerformance");
+
+    const totalPredictions =
+        document.getElementById("totalPredictions");
+
+    const highestScore =
+        document.getElementById("highestScore");
+
+    const dashboardInsightScore =
+        document.getElementById(
+            "dashboardInsightScore"
+        );
+
+    const dashboardInsightTitle =
+        document.getElementById(
+            "dashboardInsightTitle"
+        );
+
+    const dashboardInsightText =
+        document.getElementById(
+            "dashboardInsightText"
+        );
+
+    const averageScore =
+        document.getElementById("averageScore");
+
+    const analyticsHighest =
+        document.getElementById("analyticsHighest");
+
+    const lowestScore =
+        document.getElementById("lowestScore");
+
+    const analyticsTotal =
+        document.getElementById("analyticsTotal");
+
+    const historyTableBody =
+        document.getElementById("historyTableBody");
+
+    const clearHistoryButton =
+        document.getElementById("clearHistory");
+
+    const emptyTrend =
+        document.getElementById("emptyTrend");
+
+    const analyticsEmptyTrend =
+        document.getElementById(
+            "analyticsEmptyTrend"
+        );
+
+    const analyticsEmptyDistribution =
+        document.getElementById(
+            "analyticsEmptyDistribution"
+        );
+
+    /* Student insight elements */
+
+    const insightStrongest =
+        document.getElementById("insightStrongest");
+
+    const insightFocus =
+        document.getElementById("insightFocus");
+
+    const insightStudy =
+        document.getElementById("insightStudy");
+
+    const insightAttendance =
+        document.getElementById(
+            "insightAttendance"
+        );
+
+    const insightAssignment =
+        document.getElementById(
+            "insightAssignment"
+        );
+
+    const insightSleep =
+        document.getElementById("insightSleep");
+
+    const insightTakeaway =
+        document.getElementById("insightTakeaway");
+
+    const insightTakeawayText =
+        document.getElementById(
+            "insightTakeawayText"
+        );
+
+
+    /* =====================================================
+       HISTORY
+    ===================================================== */
+
+    let predictionHistory = [];
+
+    try {
+
+        const storedHistory =
+            JSON.parse(
+                localStorage.getItem(
+                    "predictionHistory"
+                )
+            );
+
+        if (Array.isArray(storedHistory)) {
+            predictionHistory = storedHistory;
+        }
+
+    } catch (error) {
+
+        console.warn(
+            "Could not load prediction history.",
+            error
+        );
+
+        predictionHistory = [];
+
     }
 
 
-    form.addEventListener("submit", async function (event) {
-
-        // VERY IMPORTANT:
-        // Prevent normal browser form submission
-        event.preventDefault();
+    let dashboardTrendChart = null;
+    let trendChart = null;
+    let performanceChart = null;
 
 
-        const hours =
-            Number(
-                document.getElementById("studyHours").value
+    /* =====================================================
+       NAVIGATION
+    ===================================================== */
+
+    function showSection(sectionId) {
+
+        sections.forEach(section => {
+
+            section.classList.remove(
+                "active-section"
             );
 
-        const attendance =
-            Number(
-                document.getElementById("attendance").value
+        });
+
+        const targetSection =
+            document.getElementById(sectionId);
+
+        if (targetSection) {
+
+            targetSection.classList.add(
+                "active-section"
             );
-
-        const sleep =
-            Number(
-                document.getElementById("sleepHours").value
-            );
-
-
-        const button =
-            form.querySelector(".predict-button");
-
-
-        // Button loading state
-
-        if (button) {
-
-            button.disabled = true;
-
-            button.innerHTML =
-                '<span>⏳</span> Analyzing...';
 
         }
 
+        navItems.forEach(item => {
 
-        try {
+            item.classList.remove("active");
 
-            const response =
-                await fetch("/predict", {
+            if (
+                item.dataset.section ===
+                sectionId
+            ) {
 
-                    method: "POST",
-
-                    headers: {
-                        "Content-Type":
-                            "application/json"
-                    },
-
-                    body: JSON.stringify({
-
-                        hours: hours,
-
-                        attendance: attendance,
-
-                        sleep: sleep
-
-                    })
-
-                });
-
-
-            const data =
-                await response.json();
-
-
-            if (!response.ok || !data.success) {
-
-                throw new Error(
-                    data.error ||
-                    "Prediction failed."
-                );
+                item.classList.add("active");
 
             }
 
+        });
 
-            // Show result
-            displayPrediction(data);
+        window.scrollTo({
+            top: 0,
+            behavior: "smooth"
+        });
 
+        updateAllData();
 
-            // Save prediction
-            savePrediction(
-                hours,
-                attendance,
-                sleep,
-                data
-            );
+    }
 
 
-            // Update dashboard
-            updateDashboardData();
+    navItems.forEach(item => {
 
+        item.addEventListener(
+            "click",
+            () => {
 
-            // Update analytics
-            updateAnalytics();
+                const sectionId =
+                    item.dataset.section;
 
-
-        } catch (error) {
-
-            console.error(
-                "Prediction error:",
-                error
-            );
-
-            alert(
-                "Prediction failed.\n\n" +
-                error.message
-            );
-
-        } finally {
-
-            if (button) {
-
-                button.disabled = false;
-
-                button.innerHTML =
-                    '<span>🔮</span>' +
-                    ' Predict Performance ' +
-                    '<span class="arrow">→</span>';
+                if (sectionId) {
+                    showSection(sectionId);
+                }
 
             }
+        );
+
+    });
+
+
+    navTriggers.forEach(button => {
+
+        button.addEventListener(
+            "click",
+            () => {
+
+                const target =
+                    button.dataset.target;
+
+                if (target) {
+                    showSection(target);
+                }
+
+            }
+        );
+
+    });
+
+
+    /* =====================================================
+       SLIDERS
+    ===================================================== */
+
+    function updateSliderValues() {
+
+        if (hoursSlider && hoursValue) {
+
+            hoursValue.textContent =
+                hoursSlider.value;
+
+        }
+
+        if (
+            attendanceSlider &&
+            attendanceValue
+        ) {
+
+            attendanceValue.textContent =
+                attendanceSlider.value;
+
+        }
+
+        if (
+            assignmentCompletionSlider &&
+            assignmentCompletionValue
+        ) {
+
+            assignmentCompletionValue.textContent =
+                assignmentCompletionSlider.value;
+
+        }
+
+        if (sleepSlider && sleepValue) {
+
+            sleepValue.textContent =
+                sleepSlider.value;
+
+        }
+
+    }
+
+
+    [
+        hoursSlider,
+        attendanceSlider,
+        assignmentCompletionSlider,
+        sleepSlider
+
+    ].forEach(slider => {
+
+        if (slider) {
+
+            slider.addEventListener(
+                "input",
+                updateSliderValues
+            );
 
         }
 
     });
 
-}
+
+    updateSliderValues();
 
 
-// ============================================================
-// DISPLAY PREDICTION
-// ============================================================
+    /* =====================================================
+       SCORE RING
+    ===================================================== */
 
-function displayPrediction(data) {
+    function updateScoreRing(score) {
 
-    const score =
-        Number(data.prediction);
+        if (!scoreProgress) {
+            return;
+        }
 
+        const circumference = 327;
 
-    // Score
-
-    const scoreElement =
-        document.getElementById("predictedScore");
-
-    if (scoreElement) {
-
-        scoreElement.textContent =
-            score.toFixed(2);
-
-    }
-
-
-    // Performance
-
-    const performanceElement =
-        document.getElementById(
-            "performanceLevel"
-        );
-
-    if (performanceElement) {
-
-        performanceElement.textContent =
-            data.performance;
-
-    }
-
-
-    // Description
-
-    const descriptionElement =
-        document.getElementById(
-            "resultDescription"
-        );
-
-    if (descriptionElement) {
-
-        descriptionElement.textContent =
-            data.description;
-
-    }
-
-
-    // Result status
-
-    const status =
-        document.querySelector(".result-status");
-
-    if (status) {
-
-        status.textContent =
-            "● Predicted";
-
-    }
-
-
-    // ========================================================
-    // SCORE CIRCLE
-    // ========================================================
-
-    const circle =
-        document.querySelector(".score-circle");
-
-    if (circle) {
-
-        const degrees =
+        const safeScore =
             Math.max(
                 0,
-                Math.min(100, score)
-            ) * 3.6;
+                Math.min(
+                    100,
+                    Number(score) || 0
+                )
+            );
 
-        circle.style.background =
-            `conic-gradient(
-                #5b5ce2 ${degrees}deg,
-                #eceef5 ${degrees}deg
-            )`;
+        const offset =
+            circumference -
+            (
+                safeScore / 100
+            ) *
+            circumference;
+
+        scoreProgress.style.strokeDashoffset =
+            offset;
 
     }
 
 
-    // ========================================================
-    // SUGGESTIONS
-    // ========================================================
+    /* =====================================================
+       PREDICTION
+    ===================================================== */
 
-    const suggestions =
-        document.getElementById(
-            "suggestions"
-        );
+    if (predictionForm) {
 
-    if (suggestions) {
+        predictionForm.addEventListener(
+            "submit",
+            async event => {
 
-        suggestions.innerHTML = "";
+                event.preventDefault();
 
 
-        data.suggestions.forEach(
-            function (suggestion) {
+                const hours =
+                    parseFloat(
+                        hoursSlider.value
+                    );
 
-                const item =
-                    document.createElement("div");
+                const attendance =
+                    parseFloat(
+                        attendanceSlider.value
+                    );
 
-                item.className =
-                    "suggestion-item";
+                const assignmentCompletion =
+                    parseFloat(
+                        assignmentCompletionSlider.value
+                    );
 
-                item.textContent =
-                    "✓ " + suggestion;
+                const sleep =
+                    parseFloat(
+                        sleepSlider.value
+                    );
 
-                suggestions.appendChild(item);
+
+                const submitButton =
+                    predictionForm.querySelector(
+                        ".prediction-button"
+                    );
+
+
+                const originalButtonText =
+                    submitButton
+                        ? submitButton.innerHTML
+                        : "";
+
+
+                if (submitButton) {
+
+                    submitButton.disabled = true;
+
+                    submitButton.innerHTML = `
+                        <span>Calculating...</span>
+                        <span>...</span>
+                    `;
+
+                }
+
+
+                if (resultStatus) {
+
+                    resultStatus.textContent =
+                        "CALCULATING";
+
+                }
+
+
+                try {
+
+                    const response =
+                        await fetch(
+                            "/predict",
+                            {
+
+                                method: "POST",
+
+                                headers: {
+                                    "Content-Type":
+                                        "application/json"
+                                },
+
+                                body: JSON.stringify({
+
+                                    hours:
+                                        hours,
+
+                                    attendance:
+                                        attendance,
+
+                                    assignmentCompletion:
+                                        assignmentCompletion,
+
+                                    sleep:
+                                        sleep
+
+                                })
+
+                            }
+                        );
+
+
+                    const data =
+                        await response.json();
+
+
+                    if (
+                        !response.ok ||
+                        !data.success
+                    ) {
+
+                        throw new Error(
+                            data.error ||
+                            "Prediction failed."
+                        );
+
+                    }
+
+
+                    const score =
+                        Math.round(
+                            Number(
+                                data.prediction
+                            )
+                        );
+
+
+                    const performance =
+                        data.performance ||
+                        "Average";
+
+
+                    const suggestions =
+                        Array.isArray(
+                            data.suggestions
+                        )
+                            ? data.suggestions
+                            : [];
+
+
+                    /* -------------------------------------
+                       RESULT TEXT
+                    ------------------------------------- */
+
+                    predictionResult.textContent =
+                        score;
+
+                    performanceLevel.textContent =
+                        performance;
+
+
+                    let description =
+                        data.description ||
+                        "Prediction completed successfully.";
+
+
+                    if (score >= 90) {
+
+                        description =
+                            "Your current academic routine is producing a very strong estimated performance.";
+
+                    } else if (score >= 75) {
+
+                        description =
+                            "Your current routine is producing a solid estimated performance with room to keep improving.";
+
+                    } else if (score >= 60) {
+
+                        description =
+                            "Your current routine is showing moderate performance. Consistency in the right areas can help raise your result.";
+
+                    } else {
+
+                        description =
+                            "Your current routine suggests that several areas may need more consistent attention.";
+
+                    }
+
+
+                    predictionDescription.textContent =
+                        description;
+
+
+                    /* -------------------------------------
+                       SUGGESTIONS
+                    ------------------------------------- */
+
+                    suggestionsList.innerHTML = "";
+
+
+                    if (suggestions.length === 0) {
+
+                        const li =
+                            document.createElement("li");
+
+                        li.innerHTML = `
+                            <span>01</span>
+                            Keep building consistency across your academic routine.
+                        `;
+
+                        suggestionsList.appendChild(li);
+
+                    } else {
+
+                        suggestions.forEach(
+                            (
+                                suggestion,
+                                index
+                            ) => {
+
+                                const li =
+                                    document.createElement(
+                                        "li"
+                                    );
+
+                                const number =
+                                    String(
+                                        index + 1
+                                    ).padStart(
+                                        2,
+                                        "0"
+                                    );
+
+                                li.innerHTML = `
+                                    <span>${number}</span>
+                                    ${suggestion}
+                                `;
+
+                                suggestionsList.appendChild(
+                                    li
+                                );
+
+                            }
+                        );
+
+                    }
+
+
+                    /* -------------------------------------
+                       INPUT SUMMARY
+                    ------------------------------------- */
+
+                    if (summaryHours) {
+
+                        summaryHours.textContent =
+                            `${hours} hrs`;
+
+                    }
+
+                    if (summaryAttendance) {
+
+                        summaryAttendance.textContent =
+                            `${attendance}%`;
+
+                    }
+
+                    if (
+                        summaryAssignmentCompletion
+                    ) {
+
+                        summaryAssignmentCompletion.textContent =
+                            `${assignmentCompletion}%`;
+
+                    }
+
+                    if (summarySleep) {
+
+                        summarySleep.textContent =
+                            `${sleep} hrs`;
+
+                    }
+
+
+                    updateScoreRing(score);
+
+
+                    if (resultStatus) {
+
+                        resultStatus.textContent =
+                            "COMPLETE";
+
+                    }
+
+
+                    /* -------------------------------------
+                       SAVE HISTORY
+                    ------------------------------------- */
+
+                    const historyItem = {
+
+                        score:
+                            score,
+
+                        performance:
+                            performance,
+
+                        hours:
+                            hours,
+
+                        attendance:
+                            attendance,
+
+                        assignmentCompletion:
+                            assignmentCompletion,
+
+                        sleep:
+                            sleep,
+
+                        timestamp:
+                            new Date()
+                                .toISOString()
+
+                    };
+
+
+                    predictionHistory.push(
+                        historyItem
+                    );
+
+
+                    localStorage.setItem(
+                        "predictionHistory",
+                        JSON.stringify(
+                            predictionHistory
+                        )
+                    );
+
+
+                    updateAllData();
+
+
+                } catch (error) {
+
+                    console.error(
+                        "Prediction error:",
+                        error
+                    );
+
+
+                    if (resultStatus) {
+
+                        resultStatus.textContent =
+                            "ERROR";
+
+                    }
+
+
+                    predictionDescription.textContent =
+                        error.message ||
+                        "Something went wrong while making the prediction.";
+
+                } finally {
+
+                    if (submitButton) {
+
+                        submitButton.disabled =
+                            false;
+
+                        submitButton.innerHTML =
+                            originalButtonText;
+
+                    }
+
+                }
 
             }
         );
@@ -415,580 +762,1119 @@ function displayPrediction(data) {
     }
 
 
-    // ========================================================
-    // PROFILE SUMMARY
-    // ========================================================
+    /* =====================================================
+       DASHBOARD
+    ===================================================== */
 
-    const inputs =
-        data.inputs;
+    function updateDashboardStats() {
 
-
-    document.getElementById(
-        "summaryStudy"
-    ).textContent =
-        inputs.hours + " hrs/day";
+        const count =
+            predictionHistory.length;
 
 
-    document.getElementById(
-        "summaryAttendance"
-    ).textContent =
-        inputs.attendance + "%";
+        if (count === 0) {
+
+            latestScore.textContent =
+                "--";
+
+            latestPerformance.textContent =
+                "Make your first prediction to get started.";
+
+            totalPredictions.textContent =
+                "0";
+
+            highestScore.textContent =
+                "--";
+
+            dashboardInsightScore.textContent =
+                "--";
+
+            dashboardInsightTitle.textContent =
+                "Nothing to analyse yet.";
+
+            dashboardInsightText.textContent =
+                "Once you make a prediction, this space will highlight useful information about your recent performance.";
+
+            return;
+
+        }
 
 
-    document.getElementById(
-        "summarySleep"
-    ).textContent =
-        inputs.sleep + " hrs/day";
-
-}
+        const latest =
+            predictionHistory[count - 1];
 
 
-// ============================================================
-// SAVE PREDICTION
-// ============================================================
-
-function savePrediction(
-    hours,
-    attendance,
-    sleep,
-    data
-) {
-
-    const record = {
-
-        hours: hours,
-
-        attendance: attendance,
-
-        sleep: sleep,
-
-        marks: Number(data.prediction),
-
-        performance:
-            data.performance,
-
-        time:
-            new Date().toLocaleString()
-
-    };
+        const scores =
+            predictionHistory.map(
+                item =>
+                    Number(item.score)
+            );
 
 
-    predictionHistory.push(record);
+        const highest =
+            Math.max(...scores);
 
 
-    // Keep last 50 predictions
+        latestScore.textContent =
+            latest.score;
 
-    if (predictionHistory.length > 50) {
+        latestPerformance.textContent =
+            latest.performance;
 
-        predictionHistory =
-            predictionHistory.slice(-50);
+        totalPredictions.textContent =
+            count;
 
-    }
-
-
-    localStorage.setItem(
-        "predictionHistory",
-        JSON.stringify(predictionHistory)
-    );
-
-}
+        highestScore.textContent =
+            highest;
 
 
-// ============================================================
-// DASHBOARD DATA
-// ============================================================
+        dashboardInsightScore.textContent =
+            latest.score;
 
-function updateDashboardData() {
-
-    const total =
-        predictionHistory.length;
+        dashboardInsightTitle.textContent =
+            latest.performance;
 
 
-    const predictionElement =
-        document.getElementById(
-            "dashboardPredictions"
-        );
+        if (latest.score >= 90) {
 
-    if (predictionElement) {
+            dashboardInsightText.textContent =
+                "Your latest prediction is in the excellent range. Keep maintaining the habits that are working for you.";
 
-        predictionElement.textContent =
-            total;
+        } else if (latest.score >= 75) {
+
+            dashboardInsightText.textContent =
+                "Your latest prediction is looking strong. Consistency could help you push your performance further.";
+
+        } else if (latest.score >= 60) {
+
+            dashboardInsightText.textContent =
+                "Your latest prediction has room for improvement. Small, consistent changes can make a difference.";
+
+        } else {
+
+            dashboardInsightText.textContent =
+                "Your latest prediction suggests that your current routine could use some attention.";
+
+        }
 
     }
 
 
-    if (total === 0) {
+    /* =====================================================
+       ANALYTICS STATS
+    ===================================================== */
 
-        document.getElementById(
-            "dashboardScore"
-        ).textContent = "--";
+    function updateAnalyticsStats() {
 
-        document.getElementById(
-            "dashboardHighest"
-        ).textContent = "--";
-
-        return;
-
-    }
+        const count =
+            predictionHistory.length;
 
 
-    const scores =
-        predictionHistory.map(
-            record => Number(record.marks)
-        );
+        if (count === 0) {
+
+            averageScore.textContent =
+                "--";
+
+            analyticsHighest.textContent =
+                "--";
+
+            lowestScore.textContent =
+                "--";
+
+            analyticsTotal.textContent =
+                "0";
+
+            return;
+
+        }
 
 
-    const latest =
-        scores[scores.length - 1];
+        const scores =
+            predictionHistory.map(
+                item =>
+                    Number(item.score)
+            );
 
 
-    const highest =
-        Math.max(...scores);
+        const average =
+            scores.reduce(
+                (
+                    sum,
+                    score
+                ) =>
+                    sum + score,
+                0
+            ) /
+            scores.length;
 
 
-    document.getElementById(
-        "dashboardScore"
-    ).textContent =
-        latest.toFixed(2);
+        averageScore.textContent =
+            Math.round(average);
 
+        analyticsHighest.textContent =
+            Math.max(...scores);
 
-    document.getElementById(
-        "dashboardHighest"
-    ).textContent =
-        highest.toFixed(2);
+        lowestScore.textContent =
+            Math.min(...scores);
 
-}
-
-
-// ============================================================
-// ANALYTICS
-// ============================================================
-
-function updateAnalytics() {
-
-    const total =
-        predictionHistory.length;
-
-
-    // Total predictions
-
-    document.getElementById(
-        "totalPredictions"
-    ).textContent =
-        total;
-
-
-    if (total === 0) {
-
-        document.getElementById(
-            "averageScore"
-        ).textContent = "--";
-
-        document.getElementById(
-            "highestScore"
-        ).textContent = "--";
-
-        document.getElementById(
-            "lowestScore"
-        ).textContent = "--";
-
-        updateDistribution();
-
-        updateHistoryTable();
-
-        updateChart();
-
-        return;
+        analyticsTotal.textContent =
+            count;
 
     }
 
 
-    const scores =
-        predictionHistory.map(
-            record => Number(record.marks)
-        );
+    /* =====================================================
+       STUDENT INSIGHTS
+    ===================================================== */
+
+    function updateStudentInsights() {
+
+        const count =
+            predictionHistory.length;
 
 
-    const totalScore =
-        scores.reduce(
-            (sum, score) =>
-                sum + score,
-            0
-        );
+        if (count === 0) {
+
+            if (insightStrongest) {
+                insightStrongest.textContent =
+                    "Make more predictions to see";
+            }
+
+            if (insightFocus) {
+                insightFocus.textContent =
+                    "Make more predictions to see";
+            }
+
+            if (insightStudy) {
+                insightStudy.textContent =
+                    "No history yet";
+            }
+
+            if (insightAttendance) {
+                insightAttendance.textContent =
+                    "No history yet";
+            }
+
+            if (insightAssignment) {
+                insightAssignment.textContent =
+                    "No history yet";
+            }
+
+            if (insightSleep) {
+                insightSleep.textContent =
+                    "No history yet";
+            }
+
+            if (insightTakeaway) {
+                insightTakeaway.textContent =
+                    "Your personalized takeaway will appear here after you build some prediction history.";
+            }
+
+            if (insightTakeawayText) {
+                insightTakeawayText.textContent =
+                    "Make a few predictions using different study routines. Your history will then be used to highlight useful patterns.";
+            }
+
+            return;
+        }
 
 
-    const average =
-        totalScore / total;
+        const average = key => {
+
+            return (
+                predictionHistory.reduce(
+                    (sum, item) =>
+                        sum + Number(item[key] || 0),
+                    0
+                ) / count
+            );
+
+        };
 
 
-    const highest =
-        Math.max(...scores);
+        const studyAvg =
+            average("hours");
+
+        const attendanceAvg =
+            average("attendance");
+
+        const assignmentAvg =
+            average("assignmentCompletion");
+
+        const sleepAvg =
+            average("sleep");
 
 
-    const lowest =
-        Math.min(...scores);
+        /* ---------------------------------------------
+           RECENT VS HISTORICAL
+        --------------------------------------------- */
+
+        const recentCount =
+            Math.min(
+                3,
+                count
+            );
 
 
-    document.getElementById(
-        "averageScore"
-    ).textContent =
-        average.toFixed(2);
+        const recent =
+            predictionHistory.slice(
+                -recentCount
+            );
 
 
-    document.getElementById(
-        "highestScore"
-    ).textContent =
-        highest.toFixed(2);
+        const recentAverage = key => {
+
+            return (
+                recent.reduce(
+                    (sum, item) =>
+                        sum + Number(item[key] || 0),
+                    0
+                ) /
+                recent.length
+            );
+
+        };
 
 
-    document.getElementById(
-        "lowestScore"
-    ).textContent =
-        lowest.toFixed(2);
+        const recentStudy =
+            recentAverage("hours");
+
+        const recentAttendance =
+            recentAverage("attendance");
+
+        const recentAssignment =
+            recentAverage(
+                "assignmentCompletion"
+            );
+
+        const recentSleep =
+            recentAverage("sleep");
 
 
-    updateDistribution();
+        function trendText(
+            recentValue,
+            averageValue,
+            unit,
+            decimals = 1
+        ) {
 
-    updateHistoryTable();
-
-    updateChart();
-
-}
-
-
-// ============================================================
-// PERFORMANCE DISTRIBUTION
-// ============================================================
-
-function updateDistribution() {
-
-    let excellent = 0;
-    let average = 0;
-    let improvement = 0;
+            const difference =
+                recentValue -
+                averageValue;
 
 
-    predictionHistory.forEach(
-        function (record) {
+            if (Math.abs(difference) < 0.5) {
 
-            if (record.marks >= 80) {
+                return `Stable · ${averageValue.toFixed(decimals)}${unit} avg`;
 
-                excellent++;
+            }
 
-            } else if (record.marks >= 50) {
 
-                average++;
+            if (difference > 0) {
+
+                return `Recent improvement · ${recentValue.toFixed(decimals)}${unit} vs ${averageValue.toFixed(decimals)}${unit} avg`;
+
+            }
+
+
+            return `Recent drop · ${recentValue.toFixed(decimals)}${unit} vs ${averageValue.toFixed(decimals)}${unit} avg`;
+
+        }
+
+
+        /* ---------------------------------------------
+           PATTERN LABELS
+        --------------------------------------------- */
+
+        if (insightStudy) {
+
+            insightStudy.textContent =
+                trendText(
+                    recentStudy,
+                    studyAvg,
+                    " hrs"
+                );
+
+        }
+
+
+        if (insightAttendance) {
+
+            insightAttendance.textContent =
+                trendText(
+                    recentAttendance,
+                    attendanceAvg,
+                    "%",
+                    1
+                );
+
+        }
+
+
+        if (insightAssignment) {
+
+            insightAssignment.textContent =
+                trendText(
+                    recentAssignment,
+                    assignmentAvg,
+                    "%",
+                    1
+                );
+
+        }
+
+
+        if (insightSleep) {
+
+            const sleepDifference =
+                Math.abs(
+                    recentSleep - 7.5
+                );
+
+
+            if (sleepDifference <= 1) {
+
+                insightSleep.textContent =
+                    `Balanced sleep · ${recentSleep.toFixed(1)} hrs avg`;
+
+            } else if (recentSleep < 6) {
+
+                insightSleep.textContent =
+                    `Low sleep · ${recentSleep.toFixed(1)} hrs avg`;
 
             } else {
 
-                improvement++;
+                insightSleep.textContent =
+                    `High sleep · ${recentSleep.toFixed(1)} hrs avg`;
 
             }
 
         }
-    );
 
 
-    document.getElementById(
-        "excellentCount"
-    ).textContent =
-        excellent;
+        /* ---------------------------------------------
+           STRENGTH / FOCUS
+        --------------------------------------------- */
+
+        const areas = [
+
+            {
+                name: "Study routine",
+                value:
+                    Math.min(
+                        studyAvg / 15,
+                        1
+                    ) * 100
+            },
+
+            {
+                name: "Attendance",
+                value:
+                    attendanceAvg
+            },
+
+            {
+                name: "Assignment completion",
+                value:
+                    assignmentAvg
+            },
+
+            {
+                name: "Sleep routine",
+                value:
+                    Math.max(
+                        0,
+                        100 -
+                        Math.abs(
+                            sleepAvg - 7.5
+                        ) * 15
+                    )
+            }
+
+        ];
 
 
-    document.getElementById(
-        "averageCount"
-    ).textContent =
-        average;
+        const strongest =
+            [...areas].sort(
+                (a, b) =>
+                    b.value - a.value
+            )[0];
 
 
-    document.getElementById(
-        "improvementCount"
-    ).textContent =
-        improvement;
-
-}
-
-
-// ============================================================
-// HISTORY TABLE
-// ============================================================
-
-function updateHistoryTable() {
-
-    const table =
-        document.getElementById(
-            "historyTable"
-        );
+        const focus =
+            [...areas].sort(
+                (a, b) =>
+                    a.value - b.value
+            )[0];
 
 
-    if (!table) {
-        return;
+        if (insightStrongest) {
+
+            insightStrongest.textContent =
+                strongest.name;
+
+        }
+
+
+        if (insightFocus) {
+
+            insightFocus.textContent =
+                focus.name;
+
+        }
+
+
+        /* ---------------------------------------------
+           PERSONAL TAKEAWAY
+        --------------------------------------------- */
+
+        if (
+            insightTakeaway &&
+            insightTakeawayText
+        ) {
+
+            if (
+                recentAttendance >
+                attendanceAvg + 2
+            ) {
+
+                insightTakeaway.textContent =
+                    "Your recent attendance is improving.";
+
+                insightTakeawayText.textContent =
+                    `Your latest attendance pattern is stronger than your historical average. Keep that consistency going.`;
+
+            } else if (
+                recentStudy <
+                studyAvg - 1
+            ) {
+
+                insightTakeaway.textContent =
+                    "Your biggest opportunity is your study routine.";
+
+                insightTakeawayText.textContent =
+                    `Your recent study time is below your historical average. Increasing focused study time gradually may help create a more consistent academic pattern.`;
+
+            } else if (
+                recentAssignment <
+                assignmentAvg - 3
+            ) {
+
+                insightTakeaway.textContent =
+                    "Your assignment completion needs attention.";
+
+                insightTakeawayText.textContent =
+                    `Your recent assignment completion is below your historical average. Staying more consistent here could strengthen your academic routine.`;
+
+            } else if (
+                recentSleep <
+                sleepAvg - 1
+            ) {
+
+                insightTakeaway.textContent =
+                    "Your recent sleep pattern has dropped.";
+
+                insightTakeawayText.textContent =
+                    `Your recent sleep average is lower than your historical pattern. A more consistent sleep routine may support your overall study routine.`;
+
+            } else {
+
+                insightTakeaway.textContent =
+                    `Your strongest area is ${strongest.name.toLowerCase()}.`;
+
+                insightTakeawayText.textContent =
+                    `Your recent history is relatively consistent. Keep monitoring your routine and use future predictions to spot meaningful changes.`;
+
+            }
+
+        }
+
     }
 
 
-    if (predictionHistory.length === 0) {
+    /* =====================================================
+       HISTORY TABLE
+    ===================================================== */
 
-        table.innerHTML = `
+    function updateHistoryTable() {
 
-            <tr>
-
-                <td
-                    colspan="7"
-                    class="history-empty"
-                >
-                    No predictions yet.
-                    Make a prediction to see it here.
-
-                </td>
-
-            </tr>
-
-        `;
-
-        return;
-
-    }
+        if (!historyTableBody) {
+            return;
+        }
 
 
-    table.innerHTML = "";
+        if (predictionHistory.length === 0) {
+
+            historyTableBody.innerHTML = `
+                <tr class="empty-history">
+                    <td colspan="7">
+                        No predictions yet.
+                    </td>
+                </tr>
+            `;
+
+            return;
+        }
 
 
-    const reversed =
-        [...predictionHistory].reverse();
+        const recent =
+            [...predictionHistory]
+                .reverse()
+                .slice(0, 10);
 
 
-    reversed.forEach(
-        function (record, index) {
+        historyTableBody.innerHTML = "";
+
+
+        recent.forEach(item => {
 
             const row =
                 document.createElement("tr");
 
 
+            const date =
+                new Date(item.timestamp);
+
+
+            const formattedTime =
+                date.toLocaleString(
+                    undefined,
+                    {
+                        day: "2-digit",
+                        month: "short",
+                        hour: "2-digit",
+                        minute: "2-digit"
+                    }
+                );
+
+
+            const assignment =
+                item.assignmentCompletion !==
+                undefined
+                    ? `${item.assignmentCompletion}%`
+                    : "--";
+
+
+            const sleep =
+                item.sleep !== undefined
+                    ? `${item.sleep} hrs`
+                    : "--";
+
+
             row.innerHTML = `
 
-                <td>${index + 1}</td>
-
                 <td>
-                    ${record.hours} hrs
+                    ${item.hours} hrs
                 </td>
 
                 <td>
-                    ${record.attendance}%
+                    ${item.attendance}%
                 </td>
 
                 <td>
-                    ${record.sleep} hrs
+                    ${assignment}
+                </td>
+
+                <td>
+                    ${sleep}
                 </td>
 
                 <td>
                     <strong>
-                        ${record.marks.toFixed(2)}
+                        ${item.score}
                     </strong>
                 </td>
 
                 <td>
-                    ${record.performance}
+                    ${item.performance}
                 </td>
 
                 <td>
-                    ${record.time}
+                    ${formattedTime}
                 </td>
 
             `;
 
 
-            table.appendChild(row);
+            historyTableBody.appendChild(row);
 
+        });
+
+    }
+
+
+    /* =====================================================
+       CHARTS
+    ===================================================== */
+
+    function updateCharts() {
+
+        if (
+            typeof Chart ===
+            "undefined"
+        ) {
+            return;
         }
-    );
 
-}
 
-
-// ============================================================
-// SCORE CHART
-// ============================================================
-
-function updateChart() {
-
-    const chart =
-        document.getElementById(
-            "scoreChart"
-        );
-
-
-    if (!chart) {
-        return;
-    }
-
-
-    if (predictionHistory.length === 0) {
-
-        chart.innerHTML = `
-
-            <div class="chart-empty">
-                Make predictions to see your score trend.
-            </div>
-
-        `;
-
-        return;
-
-    }
-
-
-    chart.innerHTML = "";
-
-
-    const scores =
-        predictionHistory.map(
-            record => Number(record.marks)
-        );
-
-
-    const maxScore =
-        Math.max(
-            100,
-            ...scores
-        );
-
-
-    const chartContainer =
-        document.createElement("div");
-
-
-    chartContainer.className =
-        "simple-chart";
-
-
-    scores.forEach(
-        function (score, index) {
-
-            const barWrapper =
-                document.createElement("div");
-
-
-            barWrapper.className =
-                "chart-bar-wrapper";
-
-
-            const bar =
-                document.createElement("div");
-
-
-            bar.className =
-                "chart-bar";
-
-
-            const height =
-                Math.max(
-                    5,
-                    (score / maxScore) * 100
-                );
-
-
-            bar.style.height =
-                height + "%";
-
-
-            bar.title =
-                "Prediction " +
-                (index + 1) +
-                ": " +
-                score.toFixed(2);
-
-
-            const label =
-                document.createElement("small");
-
-
-            label.textContent =
-                index + 1;
-
-
-            barWrapper.appendChild(bar);
-
-            barWrapper.appendChild(label);
-
-            chartContainer.appendChild(
-                barWrapper
-            );
-
-        }
-    );
-
-
-    chart.appendChild(
-        chartContainer
-    );
-
-}
-
-
-// ============================================================
-// CLEAR HISTORY
-// ============================================================
-
-function setupClearHistory() {
-
-    const button =
-        document.getElementById(
-            "clearHistory"
-        );
-
-
-    if (!button) {
-        return;
-    }
-
-
-    button.addEventListener(
-        "click",
-        function () {
-
-            if (predictionHistory.length === 0) {
-
-                return;
-
-            }
-
-
-            const confirmed =
-                confirm(
-                    "Are you sure you want to clear all prediction history?"
-                );
-
-
-            if (!confirmed) {
-                return;
-            }
-
-
-            predictionHistory = [];
-
-
-            localStorage.removeItem(
-                "predictionHistory"
+        const scores =
+            predictionHistory.map(
+                item =>
+                    Number(item.score)
             );
 
 
-            updateDashboardData();
+        const labels =
+            predictionHistory.map(
+                (_, index) =>
+                    index + 1
+            );
 
-            updateAnalytics();
+
+        if (emptyTrend) {
+
+            emptyTrend.style.display =
+                scores.length === 0
+                    ? "flex"
+                    : "none";
 
         }
-    );
-
-}
 
 
-// ============================================================
-// GLOBAL UPDATE
-// ============================================================
+        if (analyticsEmptyTrend) {
 
-function updateAllDashboardData() {
+            analyticsEmptyTrend.style.display =
+                scores.length === 0
+                    ? "flex"
+                    : "none";
 
-    updateDashboardData();
+        }
 
-    updateAnalytics();
 
-}
+        if (analyticsEmptyDistribution) {
+
+            analyticsEmptyDistribution.style.display =
+                scores.length === 0
+                    ? "flex"
+                    : "none";
+
+        }
+
+
+        const commonOptions = {
+
+            responsive: true,
+
+            maintainAspectRatio: false,
+
+            plugins: {
+
+                legend: {
+                    display: false
+                }
+
+            },
+
+            scales: {
+
+                x: {
+
+                    grid: {
+                        display: false
+                    },
+
+                    ticks: {
+
+                        color:
+                            "#9aa2b2",
+
+                        font: {
+
+                            family:
+                                "Manrope",
+
+                            size: 9
+
+                        }
+
+                    }
+
+                },
+
+                y: {
+
+                    beginAtZero: true,
+
+                    max: 100,
+
+                    grid: {
+
+                        color:
+                            "#edf0f5"
+
+                    },
+
+                    ticks: {
+
+                        color:
+                            "#9aa2b2",
+
+                        font: {
+
+                            family:
+                                "Manrope",
+
+                            size: 9
+
+                        }
+
+                    }
+
+                }
+
+            }
+
+        };
+
+
+        /* Dashboard trend */
+
+        const dashboardCanvas =
+            document.getElementById(
+                "dashboardTrendChart"
+            );
+
+
+        if (dashboardCanvas) {
+
+            if (dashboardTrendChart) {
+                dashboardTrendChart.destroy();
+            }
+
+
+            dashboardTrendChart =
+                new Chart(
+                    dashboardCanvas,
+                    {
+
+                        type: "line",
+
+                        data: {
+
+                            labels: labels,
+
+                            datasets: [
+
+                                {
+
+                                    data: scores,
+
+                                    borderColor:
+                                        "#4c6fff",
+
+                                    backgroundColor:
+                                        "rgba(76, 111, 255, 0.08)",
+
+                                    borderWidth: 2,
+
+                                    fill: true,
+
+                                    tension: 0.4,
+
+                                    pointRadius: 3,
+
+                                    pointBackgroundColor:
+                                        "#4c6fff"
+
+                                }
+
+                            ]
+
+                        },
+
+                        options:
+                            commonOptions
+
+                    }
+                );
+
+        }
+
+
+        /* Analytics trend */
+
+        const trendCanvas =
+            document.getElementById(
+                "trendChart"
+            );
+
+
+        if (trendCanvas) {
+
+            if (trendChart) {
+                trendChart.destroy();
+            }
+
+
+            trendChart =
+                new Chart(
+                    trendCanvas,
+                    {
+
+                        type: "line",
+
+                        data: {
+
+                            labels: labels,
+
+                            datasets: [
+
+                                {
+
+                                    data: scores,
+
+                                    borderColor:
+                                        "#4c6fff",
+
+                                    backgroundColor:
+                                        "rgba(76, 111, 255, 0.08)",
+
+                                    borderWidth: 2,
+
+                                    fill: true,
+
+                                    tension: 0.4,
+
+                                    pointRadius: 4,
+
+                                    pointBackgroundColor:
+                                        "#4c6fff"
+
+                                }
+
+                            ]
+
+                        },
+
+                        options:
+                            commonOptions
+
+                    }
+                );
+
+        }
+
+
+        /* Performance distribution */
+
+        const performanceCanvas =
+            document.getElementById(
+                "performanceChart"
+            );
+
+
+        if (performanceCanvas) {
+
+            if (performanceChart) {
+                performanceChart.destroy();
+            }
+
+
+            let excellent = 0;
+            let good = 0;
+            let average = 0;
+            let needsImprovement = 0;
+
+
+            scores.forEach(score => {
+
+                if (score >= 90) {
+
+                    excellent++;
+
+                } else if (score >= 75) {
+
+                    good++;
+
+                } else if (score >= 60) {
+
+                    average++;
+
+                } else {
+
+                    needsImprovement++;
+
+                }
+
+            });
+
+
+            performanceChart =
+                new Chart(
+                    performanceCanvas,
+                    {
+
+                        type: "doughnut",
+
+                        data: {
+
+                            labels: [
+                                "Excellent",
+                                "Good",
+                                "Average",
+                                "Needs Improvement"
+                            ],
+
+                            datasets: [
+
+                                {
+
+                                    data: [
+
+                                        excellent,
+                                        good,
+                                        average,
+                                        needsImprovement
+
+                                    ],
+
+                                    backgroundColor: [
+
+                                        "#4c6fff",
+                                        "#718aff",
+                                        "#a0b0ff",
+                                        "#d2d9ff"
+
+                                    ],
+
+                                    borderWidth: 0
+
+                                }
+
+                            ]
+
+                        },
+
+                        options: {
+
+                            responsive: true,
+
+                            maintainAspectRatio:
+                                false,
+
+                            cutout: "70%",
+
+                            plugins: {
+
+                                legend: {
+
+                                    position:
+                                        "bottom",
+
+                                    labels: {
+
+                                        color:
+                                            "#69738a",
+
+                                        font: {
+
+                                            family:
+                                                "Manrope",
+
+                                            size: 9
+
+                                        },
+
+                                        padding: 14,
+
+                                        usePointStyle:
+                                            true
+
+                                    }
+
+                                }
+
+                            }
+
+                        }
+
+                    }
+                );
+
+        }
+
+    }
+
+
+    /* =====================================================
+       CLEAR HISTORY
+    ===================================================== */
+
+    if (clearHistoryButton) {
+
+        clearHistoryButton.addEventListener(
+            "click",
+            () => {
+
+                if (
+                    predictionHistory.length === 0
+                ) {
+                    return;
+                }
+
+
+                const confirmed =
+                    confirm(
+                        "Are you sure you want to clear your prediction history?"
+                    );
+
+
+                if (!confirmed) {
+                    return;
+                }
+
+
+                predictionHistory = [];
+
+
+                localStorage.removeItem(
+                    "predictionHistory"
+                );
+
+
+                updateAllData();
+
+            }
+        );
+
+    }
+
+
+    /* =====================================================
+       MASTER UPDATE
+    ===================================================== */
+
+    function updateAllData() {
+
+        updateDashboardStats();
+
+        updateAnalyticsStats();
+
+        updateStudentInsights();
+
+        updateHistoryTable();
+
+        updateCharts();
+
+    }
+
+
+    /* =====================================================
+       INITIAL LOAD
+    ===================================================== */
+
+    updateSliderValues();
+
+    updateAllData();
+
+});
